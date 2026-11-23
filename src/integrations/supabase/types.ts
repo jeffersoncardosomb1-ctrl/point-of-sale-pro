@@ -228,9 +228,12 @@ export type Database = {
       purchase_entries: {
         Row: {
           created_at: string
+          estornada_at: string | null
+          estornada_by: string | null
           file_name: string
           id: string
           observacoes: string
+          status: string
           total_cost: number
           total_items: number
           total_quantity: number
@@ -239,9 +242,12 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          estornada_at?: string | null
+          estornada_by?: string | null
           file_name?: string
           id?: string
           observacoes?: string
+          status?: string
           total_cost?: number
           total_items?: number
           total_quantity?: number
@@ -250,9 +256,12 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          estornada_at?: string | null
+          estornada_by?: string | null
           file_name?: string
           id?: string
           observacoes?: string
+          status?: string
           total_cost?: number
           total_items?: number
           total_quantity?: number
@@ -269,6 +278,7 @@ export type Database = {
           entry_id: string
           estoque_apos: number
           id: string
+          product_id: string | null
           product_name: string
           quantidade: number
           valor_custo: number
@@ -281,6 +291,7 @@ export type Database = {
           entry_id: string
           estoque_apos?: number
           id?: string
+          product_id?: string | null
           product_name?: string
           quantidade?: number
           valor_custo?: number
@@ -293,6 +304,7 @@ export type Database = {
           entry_id?: string
           estoque_apos?: number
           id?: string
+          product_id?: string | null
           product_name?: string
           quantidade?: number
           valor_custo?: number
@@ -304,6 +316,13 @@ export type Database = {
             columns: ["entry_id"]
             isOneToOne: false
             referencedRelation: "purchase_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
             referencedColumns: ["id"]
           },
         ]
@@ -585,6 +604,11 @@ export type Database = {
         Args: { _file_name: string; _items: Json; _vendedor: string }
         Returns: string
       }
+      cancel_order: {
+        Args: { _motivo: string; _order_id: string }
+        Returns: undefined
+      }
+      create_order: { Args: { _items: Json; _order: Json }; Returns: Json }
       current_user_display_name: { Args: never; Returns: string }
       has_role: {
         Args: {
@@ -606,6 +630,10 @@ export type Database = {
         Returns: undefined
       }
       resolve_product: { Args: { _barcode: string }; Returns: string }
+      reverse_purchase_entry: {
+        Args: { _entry_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "seller" | "manager"
