@@ -62,7 +62,24 @@ interface ConfRow {
   quantidade_contada: number;
   diferenca: number;
   custo_medio: number;
+  preco_venda: number;
   valor_diferenca: number;
+  /** Saldo do produto após salvar/encerrar. */
+  saldo_final: number;
+  valor_custo_saldo: number;
+  valor_venda_saldo: number;
+}
+
+/** Saldo final valorizado com o custo e o preço de venda do cadastro. */
+function withValuation(r: Omit<ConfRow, "saldo_final" | "valor_custo_saldo" | "valor_venda_saldo">, saldoFinal?: number): ConfRow {
+  const saldo_final = saldoFinal ?? (r.ajusta ? r.saldo_sistema + r.diferenca : r.saldo_sistema);
+  const base = Math.max(saldo_final, 0);
+  return {
+    ...r,
+    saldo_final,
+    valor_custo_saldo: Math.round(base * r.custo_medio * 100) / 100,
+    valor_venda_saldo: Math.round(base * r.preco_venda * 100) / 100,
+  };
 }
 
 export default function InventoryConferencePage() {
@@ -116,8 +133,9 @@ export default function InventoryConferencePage() {
         quantidade_contada: Number(r.quantidade_contada),
         diferenca: Number(r.diferenca),
         custo_medio: Number(r.custo_medio),
+        preco_venda: Number(r.preco_venda ?? 0),
         valor_diferenca: Number(r.valor_diferenca),
-      }));
+      })).map((r) => withValuation(r));
     },
   });
 
@@ -150,8 +168,9 @@ export default function InventoryConferencePage() {
         quantidade_contada: Number(r.quantidade_contada),
         diferenca: Number(r.diferenca),
         custo_medio: Number(r.custo_medio),
+        preco_venda: Number(r.preco_venda ?? 0),
         valor_diferenca: Number(r.valor_diferenca),
-      }));
+      })).map((r, i) => withValuation(r, Number(rows[i].saldo_apos ?? Number(r.saldo_sistema) + Number(r.diferenca))));
     },
   });
 
@@ -169,7 +188,9 @@ export default function InventoryConferencePage() {
     let aIdentificar = 0;
     let salvos = 0;
     let contando = 0;
+    let vendaDepois = 0;
     for (const r of rows) {
+      vendaDepois += r.valor_venda_saldo;
       atual += Math.max(r.saldo_sistema, 0) * r.custo_medio;
       depois += Math.max(r.ajusta ? r.saldo_sistema + r.diferenca : r.saldo_sistema, 0) * r.custo_medio;
       if (r.contado || r.ajusta) divergencia += r.valor_diferenca;
@@ -179,7 +200,7 @@ export default function InventoryConferencePage() {
       if (r.situacao === "NAO_CONTADO" || r.situacao === "ZERADO") naoContados += 1;
       if (r.a_identificar) aIdentificar += 1;
     }
-    return { atual, depois, divergencia, divergentes, naoContados, aIdentificar, salvos, contando };
+    return { atual, depois, vendaDepois, divergencia, divergentes, naoContados, aIdentificar, salvos, contando };
   }, [rows]);
 
   const filtered = useMemo(() => {
@@ -253,7 +274,11 @@ export default function InventoryConferencePage() {
         "Movimentado durante a contagem": r.movimentos_durante || "",
         Diferença: r.diferenca,
         "Custo médio": r.custo_medio,
+        "Preço de venda": r.preco_venda,
         "Diferença R$": r.valor_diferenca,
+        "Saldo final": r.saldo_final,
+        "Saldo R$ (custo)": r.valor_custo_saldo,
+        "Saldo R$ (venda)": r.valor_venda_saldo,
         Situação: SITUACAO_LABEL[r.situacao] + (r.a_identificar ? " (a identificar)" : ""),
         "Salvo por": r.saved_by,
       })),
@@ -351,7 +376,7 @@ export default function InventoryConferencePage() {
       )}
 
       {/* Totais */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <SummaryTile
           label={finalized ? "Valor do estoque antes" : "Valor do estoque agora"}
           value={formatBRL(valorAntes)}
@@ -360,6 +385,11 @@ export default function InventoryConferencePage() {
         <SummaryTile
           label={finalized ? "Valor do estoque depois" : "Valor após encerrar"}
           value={formatBRL(valorDepois)}
+        />
+        <SummaryTile
+          label={finalized ? "Valor de venda depois" : "Valor de venda após encerrar"}
+          value={formatBRL(totals.vendaDepois)}
+          hint="saldo × preço de venda do cadastro"
         />
         <SummaryTile
           label="Divergência da contagem"
@@ -439,6 +469,9 @@ export default function InventoryConferencePage() {
                         <DiffValue r={r} />
                       </div>
                     </div>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      Saldo {formatQty(r.saldo_final)} · Custo {formatBRL(r.valor_custo_saldo)} · Venda {formatBRL(r.valor_venda_saldo)}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -454,7 +487,10 @@ export default function InventoryConferencePage() {
                       <th className="px-3 py-2 text-right">Contado</th>
                       <th className="px-3 py-2 text-right">Diferença</th>
                       <th className="px-3 py-2 text-right">Custo médio</th>
+                      <th className="px-3 py-2 text-right">Preço venda</th>
                       <th className="px-3 py-2 text-right">Diferença R$</th>
+                      <th className="px-3 py-2 text-right">Saldo R$ custo</th>
+                      <th className="px-3 py-2 text-right">Saldo R$ venda</th>
                       <th className="px-3 py-2">Situação</th>
                     </tr>
                   </thead>
@@ -469,9 +505,12 @@ export default function InventoryConferencePage() {
                           <DiffValue r={r} qtyOnly />
                         </td>
                         <td className="px-3 py-2 text-right">{formatCost(r.custo_medio)}</td>
+                        <td className="px-3 py-2 text-right">{formatBRL(r.preco_venda)}</td>
                         <td className={cn("px-3 py-2 text-right", r.valor_diferenca < 0 && "text-destructive", r.valor_diferenca > 0 && "text-success")}>
                           {showsDiff(r) ? formatBRL(r.valor_diferenca) : "-"}
                         </td>
+                        <td className="px-3 py-2 text-right">{formatBRL(r.valor_custo_saldo)}</td>
+                        <td className="px-3 py-2 text-right">{formatBRL(r.valor_venda_saldo)}</td>
                         <td className="px-3 py-2">
                           <RowFlag r={r} />
                         </td>

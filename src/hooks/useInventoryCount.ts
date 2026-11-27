@@ -47,6 +47,15 @@ export interface SaveResult {
   saldo_anterior: number;
   saldo_novo: number;
   diferenca: number;
+  valor_diferenca: number;
+  /** Custo médio do cadastro (não é alterado pela contagem). */
+  custo_unitario: number;
+  /** Preço de venda do cadastro (não é alterado pela contagem). */
+  preco_venda: number;
+  /** Saldo novo × custo. */
+  valor_custo_saldo: number;
+  /** Saldo novo × preço de venda. */
+  valor_venda_saldo: number;
 }
 
 const queueKey = (countId: string) => `fiorenza_inv_queue_${countId}`;

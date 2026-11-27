@@ -49,7 +49,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { beep } from "@/lib/device";
 import { dbErrorMessage, formatDateTime, formatQty } from "@/lib/stock-utils";
-import { safeNumber } from "@/lib/sales-utils";
+import { formatBRL, safeNumber } from "@/lib/sales-utils";
 import { cn } from "@/lib/utils";
 
 const KEYBOARD_PREF = "fiorenza_inv_soft_keyboard";
@@ -185,7 +185,7 @@ export default function InventoryCountPage() {
           : "";
       toast({
         title: `Salvo: ${r.product_name}`,
-        description: `Contado ${formatQty(r.contado)}${durante}. Saldo atualizado: ${formatQty(r.saldo_anterior)} → ${formatQty(r.saldo_novo)}.`,
+        description: `Contado ${formatQty(r.contado)}${durante}. Saldo atualizado: ${formatQty(r.saldo_anterior)} → ${formatQty(r.saldo_novo)}. Custo ${formatBRL(r.valor_custo_saldo)} · Venda ${formatBRL(r.valor_venda_saldo)}.`,
       });
       window.setTimeout(() => inputRef.current?.focus(), 50);
     },
