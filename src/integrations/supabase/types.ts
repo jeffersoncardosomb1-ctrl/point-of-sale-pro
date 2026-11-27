@@ -119,10 +119,17 @@ export type Database = {
           diferenca: number
           id: string
           movement_id: string | null
+          movimentos_durante: number
           product_id: string | null
           product_name: string
           quantidade_contada: number
+          rodada_inicio: string | null
           saldo_sistema_no_fechamento: number
+          saved_at: string | null
+          saved_by: string | null
+          saved_by_nome: string
+          status: string
+          updated_at: string
           valor_diferenca: number
         }
         Insert: {
@@ -135,10 +142,17 @@ export type Database = {
           diferenca?: number
           id?: string
           movement_id?: string | null
+          movimentos_durante?: number
           product_id?: string | null
           product_name?: string
           quantidade_contada?: number
+          rodada_inicio?: string | null
           saldo_sistema_no_fechamento?: number
+          saved_at?: string | null
+          saved_by?: string | null
+          saved_by_nome?: string
+          status?: string
+          updated_at?: string
           valor_diferenca?: number
         }
         Update: {
@@ -151,10 +165,17 @@ export type Database = {
           diferenca?: number
           id?: string
           movement_id?: string | null
+          movimentos_durante?: number
           product_id?: string | null
           product_name?: string
           quantidade_contada?: number
+          rodada_inicio?: string | null
           saldo_sistema_no_fechamento?: number
+          saved_at?: string | null
+          saved_by?: string | null
+          saved_by_nome?: string
+          status?: string
+          updated_at?: string
           valor_diferenca?: number
         }
         Relationships: [
@@ -818,6 +839,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      _count_item_lock: {
+        Args: { _barcode: string; _count_id: string; _pid: string }
+        Returns: undefined
+      }
       _create_stock_product: {
         Args: {
           _barcode: string
@@ -826,6 +851,18 @@ export type Database = {
           _price?: number
         }
         Returns: string
+      }
+      _inventory_open_rounds: {
+        Args: { _count_id: string }
+        Returns: {
+          barcode: string
+          inicio: string
+          leituras: number
+          movimentos_durante: number
+          pid: string
+          qtd: number
+          ultimo: string
+        }[]
       }
       apply_initial_avg_cost: {
         Args: { _product_ids: string[] }
@@ -863,15 +900,21 @@ export type Database = {
           ajusta: boolean
           barcode: string
           category: string
-          contado: boolean
+          contando: boolean
           custo_medio: number
           diferenca: number
           leituras: number
+          movimentos_durante: number
           pendente_identificacao: boolean
           product_id: string
           product_name: string
           quantidade_contada: number
+          quantidade_salva: number
           saldo_sistema: number
+          salvo: boolean
+          saved_at: string
+          saved_by_nome: string
+          situacao: string
           ultimo_lancamento: string
           valor_diferenca: number
         }[]
@@ -941,6 +984,10 @@ export type Database = {
       reverse_purchase_entry: {
         Args: { _entry_id: string }
         Returns: undefined
+      }
+      save_count_item: {
+        Args: { _barcode: string; _count_id: string }
+        Returns: Json
       }
       set_inventory_status: {
         Args: {
