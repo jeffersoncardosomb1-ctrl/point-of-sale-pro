@@ -247,13 +247,14 @@ export function useSalesSupabase() {
       if (error) throw error;
       const updated = dbRowToSale(data);
       setSales(prev => prev.map(sale => sale.id === id ? updated : sale));
+      await fetchSales();
       toast({ title: 'Venda atualizada', description: 'Alterações salvas com estoque e totais recalculados.' });
       return true;
     } catch (error) {
       toast({ title: 'Erro ao editar venda', description: (error as { message?: string }).message || 'Não foi possível salvar a venda.', variant: 'destructive' });
       return false;
     }
-  }, []);
+  }, [fetchSales]);
 
   // Load sales on mount
   useEffect(() => {

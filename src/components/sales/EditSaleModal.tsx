@@ -12,7 +12,18 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 
 interface Props { sale: Sale; onClose: () => void; onSave: (id: string, edit: SaleEdit) => Promise<boolean>; }
 
-export function EditSaleModal({ sale, onClose, onSave }: Props) {
+export function EditSaleModal(props: Props) {
+  const context = useQuery({ queryKey: ['sale-edit', props.sale.id], staleTime: 0, queryFn: async () => {
+    const { data, error } = await supabase.rpc('get_sale_edit', { _sale_id: props.sale.id });
+    if (error) throw error;
+    const row = data as Record<string, unknown>;
+    return { ...props.sale, pgtoPix: Number(row.pgto_pix), pgtoCartao: Number(row.pgto_cartao), pgtoDinheiro: Number(row.pgto_dinheiro), pgtoBoleto: Number(row.pgto_boleto), pgtoOutros: Number(row.pgto_outros) };
+  } });
+  if (!context.data) return <Dialog open onOpenChange={open => { if (!open) props.onClose(); }}><DialogContent><DialogHeader><DialogTitle>Editar venda</DialogTitle><DialogDescription>{context.isError ? 'Não foi possível carregar a venda para edição.' : 'Conferindo os dados e pagamentos da venda...'}</DialogDescription></DialogHeader>{context.isError && <Button onClick={() => context.refetch()}>Tentar novamente</Button>}</DialogContent></Dialog>;
+  return <EditSaleForm {...props} sale={context.data} />;
+}
+
+function EditSaleForm({ sale, onClose, onSave }: Props) {
   const [edit, setEdit] = useState<SaleEdit>({ ...sale });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -48,7 +59,7 @@ export function EditSaleModal({ sale, onClose, onSave }: Props) {
 
   return <Dialog open onOpenChange={open => { if (!open && !saving) onClose(); }}>
     <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-      <DialogHeader><DialogTitle>Editar venda</DialogTitle><DialogDescription>Edite o item selecionado. Totais do pedido, custos e estoque serão atualizados ao salvar. O cadastro do produto não será alterado.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Editar venda</DialogTitle><DialogDescription>Edite o item selecionado usando um código de produto cadastrado. Totais, custos e estoque serão atualizados ao salvar. Pagamentos de pedidos antigos são distribuídos por item, sem alterar o total recebido.</DialogDescription></DialogHeader>
       <form onSubmit={save} className="space-y-5">
         <fieldset disabled={saving} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -938,6 +938,7 @@ export type Database = {
           valor_diferenca: number
         }[]
       }
+      get_sale_edit: { Args: { _sale_id: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

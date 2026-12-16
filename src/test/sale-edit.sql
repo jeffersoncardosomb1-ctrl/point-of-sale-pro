@@ -16,6 +16,11 @@ BEGIN
   IF (SELECT stock FROM public.products WHERE id=_p1)<>6 THEN RAISE EXCEPTION 'Quantity correction stock failed'; END IF;
   IF (SELECT total_cost FROM public.sales WHERE id=_sale)<>6 THEN RAISE EXCEPTION 'Cost correction failed'; END IF;
   IF (SELECT total_liquido FROM public.orders WHERE id=_order)<>35 THEN RAISE EXCEPTION 'Order total correction failed'; END IF;
+  IF (SELECT pgto_pix FROM public.orders WHERE id=_order)<>20 OR (SELECT pgto_dinheiro FROM public.orders WHERE id=_order)<>15 THEN RAISE EXCEPTION 'Duplicated payment normalization failed'; END IF;
+  BEGIN
+   PERFORM public.edit_sale(_sale,'{"barcode":"UNKNOWN-EDIT-TEST"}'::jsonb);
+   RAISE EXCEPTION 'Expected unknown barcode rejection';
+  EXCEPTION WHEN OTHERS THEN IF SQLERRM NOT LIKE 'Código de barras não cadastrado%' THEN RAISE; END IF; END;
   PERFORM public.edit_sale(_sale,jsonb_build_object('barcode',(SELECT barcode FROM public.products WHERE id=_p2),'product_name','Teste edição B'));
   IF (SELECT stock FROM public.products WHERE id=_p1)<>9 OR (SELECT stock FROM public.products WHERE id=_p2)<>7 THEN RAISE EXCEPTION 'Product correction stock failed'; END IF;
   IF (SELECT total_cost FROM public.sales WHERE id=_sale)<>12 THEN RAISE EXCEPTION 'New product cost failed'; END IF;
