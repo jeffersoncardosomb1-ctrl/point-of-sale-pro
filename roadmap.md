@@ -1,6 +1,4 @@
 # Roadmap
-- [x] Verificar migrações pendentes no banco conectado.
-- [x] Aplicar integração de estoque com compras, inventário básico, mesclagem e custo inicial.
-- [x] Aplicar 20261117000100_inventory_item_save.sql e restringir as funções novas a usuários autenticados.
-- [x] Confirmar build OK e abertura da página de acesso sem erros de execução.
-- [ ] Validar importação em Entradas Compras após a atualização: falta teste autenticado com a planilha original.
+- [ ] Adicionar edição completa de vendas para administradores com estoque e totais consistentes.
+- [ ] Verificar permissões, cálculos e tela de edição.
+- [ ] Validar importação em Entradas Compras: aguarda sessão autenticada e planilha original.
