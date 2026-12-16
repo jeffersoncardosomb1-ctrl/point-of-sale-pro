@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Sale, PaymentMethod, SaleStatus } from "@/types/sales";
 import { toast } from "@/hooks/use-toast";
+import { SaleEdit, saleEditChanges, validateSaleEdit } from '@/lib/sale-edit';
 
 // Convert database row to Sale type
 function dbRowToSale(row: any): Sale {
@@ -238,6 +239,22 @@ export function useSalesSupabase() {
     }
   }, []);
 
+  const updateSale = useCallback(async (id: string, edit: SaleEdit): Promise<boolean> => {
+    try {
+      const issue = validateSaleEdit(edit);
+      if (issue) throw new Error(issue);
+      const { data, error } = await supabase.rpc('edit_sale', { _sale_id: id, _changes: saleEditChanges(edit) });
+      if (error) throw error;
+      const updated = dbRowToSale(data);
+      setSales(prev => prev.map(sale => sale.id === id ? updated : sale));
+      toast({ title: 'Venda atualizada', description: 'Alterações salvas com estoque e totais recalculados.' });
+      return true;
+    } catch (error) {
+      toast({ title: 'Erro ao editar venda', description: (error as { message?: string }).message || 'Não foi possível salvar a venda.', variant: 'destructive' });
+      return false;
+    }
+  }, []);
+
   // Load sales on mount
   useEffect(() => {
     fetchSales();
@@ -273,6 +290,7 @@ export function useSalesSupabase() {
     cancelSale,
     deleteSale,
     updateSaleDate,
+    updateSale,
     refetch: fetchSales,
   };
 }

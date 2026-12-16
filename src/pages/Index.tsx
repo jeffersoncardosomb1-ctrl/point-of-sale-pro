@@ -24,7 +24,7 @@ const GIRO_ESTOQUE_ALLOWED_EMAIL = "jeffersoncardosomb@gmail.com";
 
 const Index = () => {
   const [tab, setTab] = useState<Tab>("nova");
-  const { sales, loading: salesLoading, cancelSale, updateSaleDate } = useSalesSupabase();
+  const { sales, loading: salesLoading, cancelSale, updateSaleDate, updateSale } = useSalesSupabase();
   const { createOrder, loading: ordersLoading } = useOrdersSupabase();
   const { isAdmin, canManageStock, user } = useAuth();
   const canViewGiroEstoque = isAdmin && user?.email === GIRO_ESTOQUE_ALLOWED_EMAIL;
@@ -95,6 +95,7 @@ const Index = () => {
                   onClearAll={handleClearAll}
                   onNewSale={() => setTab("nova")}
                   onUpdateSaleDate={handleUpdateSaleDate}
+                  onUpdateSale={updateSale}
                   isAdmin={isAdmin}
                 />
               )}

@@ -1,0 +1,1 @@
+ALTER FUNCTION public.edit_sale(uuid,jsonb) SECURITY INVOKER;

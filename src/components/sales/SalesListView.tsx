@@ -15,6 +15,8 @@ import { StatusPill } from "./StatusPill";
 import { StatsBadge } from "./StatsBadge";
 import { CancelModal } from "./CancelModal";
 import { EditDateModal } from "./EditDateModal";
+import { EditSaleModal } from './EditSaleModal';
+import { SaleEdit } from '@/lib/sale-edit';
 import { Sale, StatusFilter, PeriodFilter } from "@/types/sales";
 import {
   formatBRL,
@@ -31,6 +33,7 @@ interface SalesListViewProps {
   onNewSale: () => void;
   onUpdateSaleDate?: (id: string, newDate: string) => void;
   isAdmin?: boolean;
+  onUpdateSale?: (id: string, edit: SaleEdit) => Promise<boolean>;
 }
 
 export function SalesListView({
@@ -40,6 +43,7 @@ export function SalesListView({
   onNewSale,
   onUpdateSaleDate,
   isAdmin = false,
+  onUpdateSale,
 }: SalesListViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("TODAS");
@@ -51,6 +55,7 @@ export function SalesListView({
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
 
   const [editDateOpen, setEditDateOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<Sale | null>(null);
   const [editDateTarget, setEditDateTarget] = useState<{ id: string; date: string } | null>(null);
 
   function openEditDate(sale: Sale) {
@@ -239,6 +244,7 @@ export function SalesListView({
                       {s.observacoes || "-"}
                     </TableCell>
                     <TableCell>
+                      {isAdmin && onUpdateSale && <Button variant="outline" size="sm" className="mb-1 mr-2" onClick={() => setEditTarget(s)}><Pencil className="h-4 w-4 mr-1" />Editar venda</Button>}
                       {s.status === "ATIVA" ? (
                         <Button
                           variant="ghost"
@@ -279,6 +285,7 @@ export function SalesListView({
             onConfirm={confirmEditDate}
           />
         )}
+        {isAdmin && editTarget && onUpdateSale && <EditSaleModal key={editTarget.id} sale={editTarget} onClose={() => setEditTarget(null)} onSave={onUpdateSale} />}
       </CardContent>
     </Card>
   );
