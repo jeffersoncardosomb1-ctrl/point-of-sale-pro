@@ -23,6 +23,7 @@ export type Database = {
           telefone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aniversario?: string | null
           created_at?: string
@@ -56,6 +57,7 @@ export type Database = {
           user_id: string | null
           user_nome: string
         }
+        ComputedFields: never
         Insert: {
           barcode: string
           client_created_at?: string | null
@@ -132,6 +134,7 @@ export type Database = {
           updated_at: string
           valor_diferenca: number
         }
+        ComputedFields: never
         Insert: {
           a_identificar?: boolean
           barcode: string
@@ -223,6 +226,7 @@ export type Database = {
           valor_depois: number | null
           valor_divergencia: number | null
         }
+        ComputedFields: never
         Insert: {
           canceled_at?: string | null
           canceled_by?: string | null
@@ -289,6 +293,7 @@ export type Database = {
           valor_pago: number
           vendedor: string
         }
+        ComputedFields: never
         Insert: {
           cancel_motivo?: string | null
           canceled_at?: string | null
@@ -353,6 +358,7 @@ export type Database = {
           id: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           barcode: string
           created_at?: string
@@ -390,6 +396,7 @@ export type Database = {
           stock: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           barcode: string
           category?: string
@@ -427,6 +434,7 @@ export type Database = {
           updated_at: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           first_name?: string | null
@@ -464,6 +472,7 @@ export type Database = {
           user_id: string | null
           vendedor: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estornada_at?: string | null
@@ -508,6 +517,7 @@ export type Database = {
           valor_custo: number
           valor_venda: number
         }
+        ComputedFields: never
         Insert: {
           barcode: string
           created_at?: string
@@ -582,6 +592,7 @@ export type Database = {
           valor_unitario: number
           vendedor: string
         }
+        ComputedFields: never
         Insert: {
           barcode?: string
           cancel_motivo?: string | null
@@ -680,6 +691,7 @@ export type Database = {
           usuario_id: string | null
           usuario_nome: string
         }
+        ComputedFields: never
         Insert: {
           barcode: string
           created_at?: string
@@ -737,6 +749,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           bloquear_venda_sem_saldo?: boolean
           id?: number
@@ -758,6 +771,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -797,6 +811,7 @@ export type Database = {
           valor_depois: number | null
           valor_divergencia: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -882,7 +897,10 @@ export type Database = {
         Returns: string
       }
       create_order: { Args: { _items: Json; _order: Json }; Returns: Json }
-      current_user_display_name: { Args: never; Returns: string }
+      current_user_display_name: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       finalize_inventory: {
         Args: {
           _count_id: string
@@ -944,7 +962,7 @@ export type Database = {
         Returns: undefined
       }
       preview_initial_avg_cost: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           barcode: string
           custo_atual: number
