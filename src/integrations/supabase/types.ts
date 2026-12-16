@@ -901,6 +901,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      edit_sale: { Args: { _changes: Json; _sale_id: string }; Returns: Json }
       finalize_inventory: {
         Args: {
           _count_id: string
