@@ -1,76 +1,37 @@
+# Concluir a edição de vendas
 
+## Acesso escolhido
 
-## Plano: Separação de valores por forma de pagamento + campo Observações
+Manter a opção somente na guia **Vendas** da tela principal, para administradores. Não adicionar a edição à área **Administração**.
 
-### Resumo
-Adicionar campos para informar quanto foi pago em cada forma de pagamento selecionada, exibir esses valores como colunas separadas na lista de vendas, e incluir um campo de observações no pedido.
+O caminho será: sair de Administração pela seta de voltar, abrir **Vendas** e localizar **Editar venda** na coluna **Ações**, à direita da tabela.
 
-### 1. Migração do Banco de Dados
+## Trabalho pendente
 
-Adicionar novas colunas nas tabelas `orders` e `sales`:
+1. Corrigir a leitura dos pagamentos de pedidos antigos. A função atual contém uma referência incorreta no cálculo do troco, que pode impedir a abertura da edição desses pedidos.
+2. Verificar a distribuição dos pagamentos entre itens, preservando o total recebido por cada forma de pagamento e evitando diferenças de centavos.
+3. Repetir os testes de alteração de código de barras, quantidade, preço, desconto, pagamentos, cliente, vendedor, data, observações e status.
+4. Confirmar que as alterações recalculam estoque, custos e totais do pedido numa única operação; uma falha não pode deixar alterações parciais.
+5. Verificar que somente administradores ativos podem editar, mantendo o cancelamento disponível aos usuários autorizados.
+6. Conferir a tela na guia Vendas, finalizar as verificações e salvar as alterações do trabalho em andamento.
 
-```sql
--- Valores por forma de pagamento
-ALTER TABLE public.orders ADD COLUMN pgto_pix numeric NOT NULL DEFAULT 0;
-ALTER TABLE public.orders ADD COLUMN pgto_cartao numeric NOT NULL DEFAULT 0;
-ALTER TABLE public.orders ADD COLUMN pgto_dinheiro numeric NOT NULL DEFAULT 0;
-ALTER TABLE public.orders ADD COLUMN pgto_boleto numeric NOT NULL DEFAULT 0;
-ALTER TABLE public.orders ADD COLUMN pgto_outros numeric NOT NULL DEFAULT 0;
-ALTER TABLE public.orders ADD COLUMN observacoes text NOT NULL DEFAULT '';
+## Critérios de conclusão
 
-ALTER TABLE public.sales ADD COLUMN pgto_pix numeric NOT NULL DEFAULT 0;
-ALTER TABLE public.sales ADD COLUMN pgto_cartao numeric NOT NULL DEFAULT 0;
-ALTER TABLE public.sales ADD COLUMN pgto_dinheiro numeric NOT NULL DEFAULT 0;
-ALTER TABLE public.sales ADD COLUMN pgto_boleto numeric NOT NULL DEFAULT 0;
-ALTER TABLE public.sales ADD COLUMN pgto_outros numeric NOT NULL DEFAULT 0;
-ALTER TABLE public.sales ADD COLUMN observacoes text NOT NULL DEFAULT '';
-```
+- A edição abre e salva sem erros nos casos testados.
+- Pagamentos antigos não são duplicados ao editar um item.
+- Troca de produto e quantidade ajustam o estoque corretamente.
+- Cancelar, reativar e cancelar novamente não duplicam ajustes.
+- Correções usam códigos de produtos cadastrados, sem modificar o cadastro do produto.
+- Vendedores não recebem a opção de edição.
+- A opção permanece somente na guia Vendas.
 
-### 2. Formulário de Novo Pedido (`NewOrderForm.tsx`)
+## Detalhes técnicos
 
-- Para cada forma de pagamento selecionada via checkbox, exibir um campo de input numérico ao lado para o vendedor informar o valor pago naquela forma (ex: "PIX: R$ ___", "Dinheiro: R$ ___").
-- Adicionar campo de texto "Observações" no resumo do pedido (textarea).
-- Adicionar estado: `pgtoValues: Record<PaymentMethod, number>` e `observacoes: string`.
-- No submit, enviar os valores individuais junto com a observação.
+- Corrigir a referência `cash` para `_cash` em `public.get_sale_edit`, por uma nova migração.
+- Ampliar os testes reversíveis de `src/test/sale-edit.sql` com pagamentos divididos em centavos e executá-los sem deixar registros de teste.
+- Executar os testes de cálculo e verificar a compilação mais recente.
+- Conferir a interface com dados simulados quando não houver sessão real disponível; distinguir esse teste da validação autenticada de ponta a ponta.
 
-### 3. Interface `NewOrderFormProps` e `createOrder`
+## Fora deste trabalho
 
-- Atualizar a interface para incluir `pgtoValues` e `observacoes`.
-- No `useOrdersSupabase.ts`, salvar os novos campos `pgto_pix`, `pgto_cartao`, etc. e `observacoes` tanto na tabela `orders` quanto nas linhas de `sales`.
-
-### 4. Tipos TypeScript
-
-- Adicionar ao `Sale` em `types/sales.ts`: `pgtoPix`, `pgtoCartao`, `pgtoDinheiro`, `pgtoBoleto`, `pgtoOutros`, `observacoes`.
-- Adicionar ao `Order` em `types/order.ts`: os mesmos campos.
-
-### 5. Lista de Vendas (`SalesListView.tsx`)
-
-Substituir as colunas atuais "Pgto", "Pago", "Troco" por:
-- **Pgto PIX** — valor pago via PIX
-- **Pgto Cartão** — valor pago via Cartão
-- **Pgto Dinheiro** — valor pago via Dinheiro
-- **Outros** — soma de Boleto + Outros
-- **Observações** — texto livre
-
-Colunas finais da tabela:
-`Data/Hora | Status | Vendedor | Código | Produto | Qtd | Unit. | Desc. | Líquido | Pgto PIX | Pgto Cartão | Pgto Dinheiro | Outros | Observações | Ações`
-
-### 6. Hook `useSalesSupabase.ts`
-
-- Atualizar `dbRowToSale` para mapear os novos campos.
-- Atualizar `saleToDbRow` para incluir os novos campos no insert.
-
-### 7. Exportação Excel (`sales-utils.ts`)
-
-- Atualizar `exportSalesToExcel` para incluir as novas colunas de pagamento e observações.
-
-### Arquivos Afetados
-- Nova migração SQL (6 colunas em `orders` + 6 em `sales`)
-- `src/types/sales.ts` — novos campos no `Sale`
-- `src/types/order.ts` — novos campos no `Order`
-- `src/components/orders/NewOrderForm.tsx` — inputs de valor por forma + observações
-- `src/hooks/useOrdersSupabase.ts` — salvar novos campos
-- `src/hooks/useSalesSupabase.ts` — ler/mapear novos campos
-- `src/components/sales/SalesListView.tsx` — novas colunas na tabela
-- `src/lib/sales-utils.ts` — exportação Excel atualizada
-
+Não alterar o fluxo de novas vendas nem adicionar telas à Administração. A validação anterior de importação em Entradas Compras continua separada e depende de sessão autenticada e da planilha original.
