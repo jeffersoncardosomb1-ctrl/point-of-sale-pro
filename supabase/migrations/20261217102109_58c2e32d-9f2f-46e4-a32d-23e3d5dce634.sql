@@ -1,0 +1,1 @@
+DO $$ DECLARE _def text; BEGIN SELECT pg_get_functiondef('public.get_sale_edit(uuid)'::regprocedure) INTO _def; IF position('_pix+_card+cash+_bill' IN _def)=0 THEN RAISE EXCEPTION 'Correction anchor missing'; END IF; EXECUTE replace(_def,'_pix+_card+cash+_bill','_pix+_card+_cash+_bill'); END $$;
